@@ -70,14 +70,14 @@ public fun list(
 fun delist(
     marketplace: &mut Marketplace,
     client: &mut Client,
-    listing: &mut Listing,
+    listing_id: ID,
     ctx: &mut TxContext,
 ){
     let len = vector::length(&marketplace.items);
     let mut i = 0;
     while (i < len) {
         let ref_listing = &marketplace.items[i];
-        if (&ref_listing.id == &listing.id) {
+        if (object::uid_as_inner(&ref_listing.id) == listing_id) {
             let listing1 = vector::swap_remove(&mut marketplace.items, i);
             let card = delete_listing(listing1);
             user::get_card(client,card, ctx);
@@ -89,23 +89,41 @@ fun delist(
 }
 
 
-fun buy(
+public fun buy(
     marketplace: &mut Marketplace,
     client : &mut Client,
-    listingToBuy: Listing,
-    paid: Coin<BBC_COIN>,
+    listingToBuy_id: ID,
     ctx: &mut TxContext,
 ){
-    let clientId =  object::id(client);
-    assert!(listingToBuy.ask == paid.value(), EAmountIncorrect);
-    if (marketplace.payments.contains(clientId)) {
-        marketplace.payments.borrow_mut(clientId).join(paid)
-    } else {
-        marketplace.payments.add(clientId, paid)
-    };
-    user::get_card(client,delete_listing(listingToBuy), ctx);
+
+
+    let buyer_id =  object::id(client);
     
+    //look for corresponding listing
+    let len = vector::length(&marketplace.items);
+    let mut i = 0;
+    let mut listing =option::none<Listing>();
+    while (i < len) {
+        let ref_listing = &marketplace.items[i];
+        if (object::uid_as_inner(&ref_listing.id) == listingToBuy_id) {
+            let listing1 = vector::swap_remove(&mut marketplace.items, i);
+            option::fill(&mut listing, listing1);
+            break;
+        };
+        i = i + 1;
+    };
+    assert(option::is_some(&listing),0);
+    let listing_found = option::destroy_some(listing);
+    let seller_id = listing_found.client_owner;
+    let paid = user::get_amount(client,listing_found.ask,ctx);
+    if (marketplace.payments.contains(seller_id)) {
+                marketplace.payments.borrow_mut(seller_id).join(paid)
+    } else {
+                marketplace.payments.add(seller_id, paid)
+    };
+    user::get_card(client,delete_listing(listing_found), ctx);
 }
+
 
 
 /// Internal function to take profits from selling items on the `Marketplace`.

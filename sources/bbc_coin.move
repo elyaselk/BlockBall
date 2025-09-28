@@ -1,4 +1,4 @@
-module bbc::bbc_coin {
+module blockball::bbc_coin {
     use sui::coin::{Self, TreasuryCap, Coin};
     use sui::tx_context::{Self, TxContext};
     use std::option;
@@ -21,10 +21,8 @@ module bbc::bbc_coin {
     public fun mint(
         treasury_cap: &mut TreasuryCap<BBC_COIN>,
         amount: u64,
-        recipient: address,
         ctx: &mut TxContext,
-    ) {
-        let coin = coin::mint(treasury_cap, amount, ctx);
-        transfer::public_transfer(coin, recipient)
+    ): Coin<BBC_COIN>{
+        coin::mint(treasury_cap, amount, ctx)
     }
 }

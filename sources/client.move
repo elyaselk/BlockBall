@@ -5,7 +5,8 @@ module blockball::user {
     use sui::transfer; // still fine for non-coin objects like Client
     use blockball::team_management::{Self,Team,Card};
     use blockball::bbc_coin::BBC_COIN;
-    use sui::coin::{Self as coin, Coin};
+    use sui::coin::{Self as coin, TreasuryCap, Coin};
+
 
     const E_NOT_OWNER: u64 = 0;
     const E_INSUFFICIENT_BALANCE: u64 = 1;
@@ -18,13 +19,13 @@ module blockball::user {
     }
 
 
-    public entry fun create_client(coin_in: Coin<BBC_COIN>, ctx: &mut TxContext) {
+    public entry fun create_client(coin_in: Coin<BBC_COIN>, team: Team, ctx: &mut TxContext) {
         let addr = sender(ctx);
         let client = Client {
             id: object::new(ctx),
             owner: addr,
             my_coin: coin_in,
-            team : team_management::new_team(ctx),
+            team : team,
         };
         transfer::transfer(client, addr);
     }
@@ -58,5 +59,10 @@ module blockball::user {
         let out = coin::split(&mut c1.my_coin, amount, ctx);
         // coins must use coin::transfer
         deposit_coin(c2, out, ctx);
+    }
+    public fun get_amount(c : &mut Client, amount : u64, ctx : &mut TxContext) : Coin<BBC_COIN>{
+        assert!(coin::value(&c.my_coin) >= amount, E_INSUFFICIENT_BALANCE);
+        let out = coin::split(&mut c.my_coin, amount, ctx);
+        out
     }
 }

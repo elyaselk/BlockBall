@@ -44,9 +44,17 @@ public fun transfer_ownership(card: &UID,c1: &mut Team, c2: &mut Team, ctx: &mut
     transfer_card(c1,card,c2,ctx)
 }
 
-///getter for the field uid of the card 
+///getter for different fields of the card 
 public fun card_id(card: &Card): &UID {
     &card.id
+}
+
+public fun rating(card: &Card): u64 {
+    card.rating
+}
+
+public fun player_name(card: &Card): &String {
+    &card.player_name
 }
 
 
@@ -65,9 +73,9 @@ public fun new_team(ctx: &mut TxContext): Team {
 /// Add a card to the team
 public fun add_card(team: &mut Team, card: Card, ctx: &TxContext) {
     // Only the team owner (object owner) can add cards
-    assert!(team.owner == tx_context::sender(ctx), 0);
+    //assert!(team.owner == tx_context::sender(ctx), 0);
     // Only add if the card is owned by the sender (team owner)
-    assert!(card.owner == tx_context::sender(ctx), 1);
+    //assert!(card.owner == tx_context::sender(ctx), 1);
 
     vector::push_back(&mut team.players, card);
 }
