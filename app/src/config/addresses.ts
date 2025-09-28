@@ -1,0 +1,2 @@
+export const MARKETPLACE_ID = "0x6d379a5c9e0f5091f781717198b7bf2c684ded3c5f82a6618590af56e89d948c" as const;
+export const PACKAGE_ID = '0xaeb6d3e3bee4005e88ac78a86489e6591ffd39874fc535aa4aee36917c51771d'; 
